@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞圖片生成</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 30px;
+  color: #263248;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+}
+h1 { color: #315b91; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 100px; }
+button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: #315b91;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#result {
+  white-space: pre-wrap;
+  background: #f3f5fa;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>生詞圖片生成器</h1>
+<p>輸入華語生詞，產生適合教學使用的 AI 圖片生成提示詞。</p>
+
+<label>生詞</label>
+<textarea id="words" placeholder="例如：蘋果、醫院、書包、老師"></textarea>
+
+<label>學習者程度</label>
+<select id="level">
+<option>初級華語</option>
+<option>TBCL 1</option>
+<option>TBCL 2</option>
+<option>TBCL 3</option>
+<option>中級華語</option>
+</select>
+
+<label>圖片風格</label>
+<select id="style">
+<option>簡單清楚的教學插畫</option>
+<option>可愛卡通風格</option>
+<option>寫實照片風格</option>
+<option>兒童繪本風格</option>
+<option>扁平化向量插畫</option>
+</select>
+
+<label>圖片背景</label>
+<select id="background">
+<option>白色背景</option>
+<option>透明背景</option>
+<option>簡單生活情境背景</option>
+</select>
+
+<label>其他需求</label>
+<textarea id="extra" placeholder="例如：每個生詞一張圖，不要出現文字，畫面簡單明確。"></textarea>
+
+<button onclick="generate()">生成圖片提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+
+<div id="result">生成的圖片提示詞會顯示在這裡。</div>
+</div>
+
+<script>
+function generate() {
+  const words = document.getElementById("words").value.trim();
+  const level = document.getElementById("level").value;
+  const style = document.getElementById("style").value;
+  const background = document.getElementById("background").value;
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!words) {
+    alert("請先輸入生詞！");
+    return;
+  }
+
+  const wordList = words.split(/[,，、\n]+/).map(w => w.trim()).filter(Boolean);
+
+  const prompt = `你是一位華語教學圖片教材設計者。
+
+【教學資料】
+生詞：${wordList.join("、")}
+學習者程度：${level}
+圖片風格：${style}
+背景設定：${background}
+
+【任務】
+請為每個生詞設計一張適合華語教學的圖片生成提示詞。
+
+【圖片設計要求】
+1. 每個生詞各自設計一張圖片，不要把所有生詞放在同一張圖。
+2. 圖片要能清楚表現生詞的意思。
+3. 畫面簡單、主題明確，避免太多無關物品。
+4. 不要在圖片中加入中文字、拼音或標題。
+5. 圖片內容適合${level}學習者理解。
+6. 如果生詞有多種意思，請先說明適合初級教學的常用意思。
+
+【其他需求】
+${extra || "請以清楚、容易辨認的方式呈現。"}
+
+【輸出格式】
+請依照生詞順序列出：
+生詞：
+圖片內容說明：
+AI 圖片生成提示詞：`;
+
+  document.getElementById("result").textContent = prompt;
+}
+
+function copyResult() {
+  const result = document.getElementById("result").textContent;
+  if (result === "生成的圖片提示詞會顯示在這裡。") {
+    alert("請先生成提示詞！");
+    return;
+  }
+  navigator.clipboard.writeText(result)
+    .then(() => alert("提示詞已複製！"))
+    .catch(() => alert("複製失敗，請手動選取文字複製。"));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞例句生成器</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 30px;
+  color: #263248;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+}
+h1 { color: #315b91; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 100px; }
+button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: #315b91;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#result {
+  white-space: pre-wrap;
+  background: #f3f5fa;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>生詞例句生成器</h1>
+<p>依照華語學習者程度，產生簡單、自然、符合生活情境的例句。</p>
+
+<label>目標生詞</label>
+<input id="word" placeholder="例如：需要">
+
+<label>學習者程度</label>
+<select id="level">
+<option>初級華語</option>
+<option>TBCL 1</option>
+<option>TBCL 2</option>
+<option>TBCL 3</option>
+<option>中級華語</option>
+</select>
+
+<label>學習者對象</label>
+<input id="student" placeholder="例如：大學生、成人華語學習者">
+
+<label>已學詞彙</label>
+<textarea id="known" placeholder="輸入學生已經學過的詞彙，例如：我、你、要、書、吃、買"></textarea>
+
+<label>已學語法</label>
+<textarea id="grammar" placeholder="輸入學生已經學過的語法，沒有可留白"></textarea>
+
+<label>例句數量</label>
+<select id="count">
+<option>3 句</option>
+<option selected>5 句</option>
+<option>8 句</option>
+<option>10 句</option>
+</select>
+
+<label>句子長度</label>
+<select id="length">
+<option>短句，約 5～10 個中文字</option>
+<option selected>簡單句，約 10～15 個中文字</option>
+<option>稍長句，約 15～20 個中文字</option>
+</select>
+
+<label>其他需求</label>
+<textarea id="extra" placeholder="例如：句子要貼近生活，不要使用太難的詞彙。"></textarea>
+
+<button onclick="generate()">生成例句提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+
+<div id="result">生成的提示詞會顯示在這裡。</div>
+</div>
+
+<script>
+function generate() {
+  const word = document.getElementById("word").value.trim();
+  const level = document.getElementById("level").value;
+  const student = document.getElementById("student").value.trim();
+  const known = document.getElementById("known").value.trim();
+  const grammar = document.getElementById("grammar").value.trim();
+  const count = document.getElementById("count").value;
+  const length = document.getElementById("length").value;
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!word) {
+    alert("請先輸入目標生詞！");
+    return;
+  }
+
+  const prompt = `你是一位具有華語教學經驗的教師與教材設計者。
+
+【角色】
+請依照華語教學原則，為學生設計自然、簡單、容易理解的生詞例句。
+
+【教學資料】
+目標生詞：${word}
+學習者程度：${level}
+學習者對象：${student || "未指定"}
+已學詞彙：${known || "未提供，請使用符合程度的常見詞彙。"}
+已學語法：${grammar || "未提供，請避免假設學生已學過進階語法。"}
+
+【任務】
+請使用目標生詞設計${count}個適合學生的例句。
+
+【限制】
+1. 每個例句都必須正確使用目標生詞。
+2. 例句符合${level}程度。
+3. 優先使用已學詞彙。
+4. 避免加入學生可能不熟悉的生詞。
+5. ${length}。
+6. 句子自然、簡單，貼近日常生活。
+7. 不要為了增加句子變化而使用太難的語法。
+8. 如果使用未提供的詞彙，請標示並說明。
+9. 不同例句盡量使用不同生活情境。
+
+【輸出格式】
+請用表格呈現：
+
+| 編號 | 例句 | 生活情境 | 使用的目標生詞 |
+|---|---|---|---|
+
+最後請檢查：
+1. 是否每句都符合學習程度？
+2. 是否出現尚未學過的詞彙？
+3. 句子是否太長或太複雜？
+4. 是否自然且容易理解？
+
+【其他需求】
+${extra || "請提供簡單、自然、生活化的例句。"}`;
+
+  document.getElementById("result").textContent = prompt;
+}
+
+function copyResult() {
+  const result = document.getElementById("result").textContent;
+  if (result === "生成的提示詞會顯示在這裡。") {
+    alert("請先生成提示詞！");
+    return;
+  }
+  navigator.clipboard.writeText(result)
+    .then(() => alert("提示詞已複製！"))
+    .catch(() => alert("複製失敗，請手動選取文字複製。"));
+}
+</script>
+</body>
+</html>

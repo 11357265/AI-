@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>語法點教學設計器</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 30px;
+  color: #263248;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+}
+h1 { color: #315b91; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 120px; }
+button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: #315b91;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#result {
+  white-space: pre-wrap;
+  background: #f3f5fa;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>語法點教學設計器</h1>
+<p>分析語法點類型，設計符合華語學習者程度的引導式教學。</p>
+
+<label>目標語法點／句型</label>
+<input id="grammar" placeholder="例如：把、因為……所以……、比">
+
+<label>學習者程度</label>
+<select id="level">
+<option>初級華語（未指定級別）</option>
+<option>TBCL 1</option>
+<option>TBCL 2</option>
+<option>TBCL 3</option>
+<option>中級華語</option>
+</select>
+
+<label>學習者對象</label>
+<input id="student" placeholder="例如：大學生、成人華語學習者">
+
+<label>課本例句或指定語料</label>
+<textarea id="examples" placeholder="可輸入多個例句，每句一行。例如：
+我把書放在桌上。
+我把點心吃完了。"></textarea>
+
+<label>已學詞彙</label>
+<textarea id="knownWords" placeholder="輸入學生已學過的詞彙，沒有可留白"></textarea>
+
+<label>已學語法</label>
+<textarea id="knownGrammar" placeholder="輸入學生已學過的語法，沒有可留白"></textarea>
+
+<label>語法點類型（初步判斷）</label>
+<select id="type">
+<option>請 AI 自行判斷</option>
+<option>句型操作型</option>
+<option>語意表達型</option>
+<option>功能溝通型</option>
+<option>結構變化型</option>
+<option>複合句型</option>
+</select>
+
+<label>教學活動偏好</label>
+<textarea id="activity" placeholder="例如：圖片引導、情境對話、句型替換、配對練習"></textarea>
+
+<label>其他需求</label>
+<textarea id="extra" placeholder="例如：需要語法分類、使用條件、常見錯誤和練習題。"></textarea>
+
+<button onclick="generate()">生成教學設計提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+
+<div id="result">生成的教學設計提示詞會顯示在這裡。</div>
+</div>
+
+<script>
+function generate() {
+  const grammar = document.getElementById("grammar").value.trim();
+  const level = document.getElementById("level").value;
+  const student = document.getElementById("student").value.trim();
+  const examples = document.getElementById("examples").value.trim();
+  const knownWords = document.getElementById("knownWords").value.trim();
+  const knownGrammar = document.getElementById("knownGrammar").value.trim();
+  const type = document.getElementById("type").value;
+  const activity = document.getElementById("activity").value.trim();
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!grammar) {
+    alert("請先輸入目標語法點！");
+    return;
+  }
+
+  const prompt = `你是一位具華語教學經驗的教師與教材設計者。
+
+【一、教學資料】
+目標語法點：${grammar}
+學習者程度：${level}
+學習者對象：${student || "未指定"}
+課本例句或指定語料：
+${examples || "未提供，請自行設計符合程度的新編例句。"}
+
+已學詞彙：
+${knownWords || "未提供，請使用符合程度的常見詞彙。"}
+
+已學語法：
+${knownGrammar || "未提供，請避免假設學生已學過進階語法。"}
+
+初步語法點類型：${type}
+
+【二、任務】
+請先分析目標語法點，再設計完整的華語語法教學。
+
+【三、語法點分析】
+1. 判斷目標語法點的類型。
+2. 說明分類理由。
+3. 分析句型結構與語意。
+4. 列出使用條件與限制。
+5. 說明與相近語法的差異。
+
+【四、例句分析】
+1. 逐句分析提供的例句。
+2. 判斷每句呈現的語法 pattern。
+3. 如果例句呈現不同的句型，請分別分類。
+4. 不可以把不同句型混在一起教。
+5. 每個句型都要獨立說明結構、意思和使用情境。
+
+【五、教學設計】
+請根據不同語法類型，選擇適合的引導方式：
+- 句型操作型：使用句型觀察、結構整理、替換練習。
+- 語意表達型：使用情境比較、語意辨識與例句分析。
+- 功能溝通型：使用生活情境、問答與溝通任務。
+- 結構變化型：使用前後句比較、句型轉換與排列練習。
+- 複合句型：先拆解各部分，再逐步組合練習。
+
+【六、程度限制】
+- 教學內容符合${level}程度。
+- 優先使用學生已學詞彙與語法。
+- 避免過長、過難的句子。
+- 新編例句請標示「新編例句」。
+- 不確定的語法規則請說明，不要自行編造。
+
+【七、輸出格式】
+一、語法點類型判斷與理由
+二、語法分類
+三、句型結構與語意
+四、使用條件
+五、逐句例句分析
+六、引導式教學流程
+七、教師講解重點
+八、常見錯誤與修正
+九、例句與練習題
+十、課堂活動
+十一、學習成果檢核
+
+【教學活動偏好】
+${activity || "請依照語法類型自行安排適合的教學活動。"}
+
+【其他需求】
+${extra || "請提供教師可以直接使用的完整教學設計。"}`;
+
+  document.getElementById("result").textContent = prompt;
+}
+
+function copyResult() {
+  const result = document.getElementById("result").textContent;
+  if (result === "生成的教學設計提示詞會顯示在這裡。") {
+    alert("請先生成提示詞！");
+    return;
+  }
+  navigator.clipboard.writeText(result)
+    .then(() => alert("提示詞已複製！"))
+    .catch(() => alert("複製失敗，請手動選取文字複製。"));
+}
+</script>
+</body>
+</html>

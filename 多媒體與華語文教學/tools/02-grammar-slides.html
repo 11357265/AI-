@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>語法教學簡報</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 30px;
+  color: #263248;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+}
+h1 { color: #315b91; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 100px; }
+button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: #315b91;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#result {
+  white-space: pre-wrap;
+  background: #f3f5fa;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>語法教學簡報生成器</h1>
+<p>輸入語法點與學習者程度，產生華語語法教學簡報提示詞。</p>
+
+<label>語法點／句型</label>
+<input id="grammar" placeholder="例如：把、因為……所以……、雖然……但是……">
+
+<label>學習者程度</label>
+<select id="level">
+<option>初級華語</option>
+<option>TBCL 1</option>
+<option>TBCL 2</option>
+<option>TBCL 3</option>
+<option>中級華語</option>
+</select>
+
+<label>課本例句或指定語料</label>
+<textarea id="examples" placeholder="例如：我把書放在桌上。"></textarea>
+
+<label>其他教學需求</label>
+<textarea id="extra" placeholder="例如：需要句型說明、例句、練習題和課堂活動。"></textarea>
+
+<button onclick="generate()">生成教學提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+
+<div id="result">生成的提示詞會顯示在這裡。</div>
+</div>
+
+<script>
+function generate() {
+  const grammar = document.getElementById("grammar").value.trim();
+  const level = document.getElementById("level").value;
+  const examples = document.getElementById("examples").value.trim();
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!grammar) {
+    alert("請先輸入語法點！");
+    return;
+  }
+
+  const prompt = `你是一位具華語教學經驗的教師與教材設計者。
+
+【教學資料】
+目標語法點：${grammar}
+學習者程度：${level}
+課本例句或指定語料：${examples || "未提供，請自行設計符合程度的新編例句。"}
+其他需求：${extra || "請依照學習程度安排教學內容。"}
+
+【任務】
+請先逐句分析提供的例句，辨識各句呈現的語法結構。
+如果例句呈現不同的句型，請分開分類與教學，不要混在一起。
+
+【教學內容】
+1. 語法點分類與句型結構
+2. 使用條件與語意說明
+3. 適合程度的例句
+4. 常見錯誤與修正
+5. 引導式教學步驟
+6. 學生練習題與答案
+7. 課堂活動
+
+【限制】
+- 使用符合${level}程度的詞彙與句子。
+- 說明清楚、簡單，避免過多艱深術語。
+- 不同句型分開說明，不要混合教學。
+- 若自行編寫例句，請標示為「新編例句」。
+
+【輸出格式】
+請製作適合教師使用的語法教學簡報內容，依照投影片順序分頁呈現。
+${extra}`;
+
+  document.getElementById("result").textContent = prompt;
+}
+
+function copyResult() {
+  const result = document.getElementById("result").textContent;
+  if (result === "生成的提示詞會顯示在這裡。") {
+    alert("請先生成提示詞！");
+    return;
+  }
+  navigator.clipboard.writeText(result)
+    .then(() => alert("提示詞已複製！"))
+    .catch(() => alert("複製失敗，請手動選取文字複製。"));
+}
+</script>
+</body>
+</html>

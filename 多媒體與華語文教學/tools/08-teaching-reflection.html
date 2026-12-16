@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教學心得整理器</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 30px;
+  color: #263248;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+}
+h1 { color: #315b91; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 110px; }
+button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: #315b91;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#result {
+  white-space: pre-wrap;
+  background: #f3f5fa;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>教學心得整理器</h1>
+<p>整理教學工具使用心得、學習收穫、遇到的問題與未來改進方向。</p>
+
+<label>心得主題</label>
+<input id="topic" placeholder="例如：生詞教學簡報生成器的使用心得">
+
+<label>使用的教學工具</label>
+<select id="tool">
+<option>生詞教學簡報</option>
+<option>語法教學簡報</option>
+<option>生詞圖片生成</option>
+<option>課本程度檢查</option>
+<option>Information Gap 工作單</option>
+<option>生詞例句生成</option>
+<option>語法點教學設計</option>
+<option>其他</option>
+</select>
+
+<label>原本的想法或學習目標</label>
+<textarea id="goal" placeholder="使用這個工具之前，我原本希望完成什麼？"></textarea>
+
+<label>實際操作過程</label>
+<textarea id="process" placeholder="我做了哪些操作？使用過程順不順利？"></textarea>
+
+<label>學習收穫</label>
+<textarea id="learning" placeholder="我學到了什麼？對華語教學有什麼幫助？"></textarea>
+
+<label>遇到的問題</label>
+<textarea id="problem" placeholder="使用過程中遇到什麼困難？AI 產出的內容有什麼需要修改的地方？"></textarea>
+
+<label>未來改進方向</label>
+<textarea id="improve" placeholder="如果下次再使用，我會如何調整或改進？"></textarea>
+
+<label>文字風格</label>
+<select id="style">
+<option>高中生自然口吻</option>
+<option>簡單清楚的學生口吻</option>
+<option>正式學習報告</option>
+</select>
+
+<button onclick="generate()">生成心得整理提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+
+<div id="result">生成的心得整理提示詞會顯示在這裡。</div>
+</div>
+
+<script>
+function generate() {
+  const topic = document.getElementById("topic").value.trim();
+  const tool = document.getElementById("tool").value;
+  const goal = document.getElementById("goal").value.trim();
+  const process = document.getElementById("process").value.trim();
+  const learning = document.getElementById("learning").value.trim();
+  const problem = document.getElementById("problem").value.trim();
+  const improve = document.getElementById("improve").value.trim();
+  const style = document.getElementById("style").value;
+
+  if (!topic && !learning && !process) {
+    alert("請至少輸入心得主題、學習收穫或操作過程！");
+    return;
+  }
+
+  const prompt = `你是一位擅長協助學生整理學習心得的寫作老師。
+
+【心得資料】
+心得主題：${topic || "未指定"}
+使用的教學工具：${tool}
+
+原本的想法或學習目標：
+${goal || "未提供"}
+
+實際操作過程：
+${process || "未提供"}
+
+學習收穫：
+${learning || "未提供"}
+
+遇到的問題：
+${problem || "未提供"}
+
+未來改進方向：
+${improve || "未提供"}
+
+【任務】
+請根據以上資料，整理成一篇完整、自然的學習心得。
+
+【寫作要求】
+1. 使用${style}。
+2. 內容要自然、清楚，不要太過艱深。
+3. 保留學生真實的想法，不要自行編造沒有發生的經驗。
+4. 不要只是把輸入內容逐條排列，要適度連接成完整段落。
+5. 說明實際操作過程、學習收穫與遇到的問題。
+6. 加入對未來使用或改進的想法。
+7. 如果資料不足，請不要自行捏造細節。
+
+【輸出格式】
+一、心得標題
+二、完整心得內容
+三、學習收穫
+四、未來改進方向
+
+請讓文章讀起來像學生自己整理的心得，而不是生硬的 AI 報告。`;
+
+  document.getElementById("result").textContent = prompt;
+}
+
+function copyResult() {
+  const result = document.getElementById("result").textContent;
+  if (result === "生成的心得整理提示詞會顯示在這裡。") {
+    alert("請先生成提示詞！");
+    return;
+  }
+  navigator.clipboard.writeText(result)
+    .then(() => alert("提示詞已複製！"))
+    .catch(() => alert("複製失敗，請手動選取文字複製。"));
+}
+</script>
+</body>
+</html>

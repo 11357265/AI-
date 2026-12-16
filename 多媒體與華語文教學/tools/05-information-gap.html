@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 工作單生成器</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 30px;
+  color: #263248;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+}
+h1 { color: #315b91; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 120px; }
+button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: #315b91;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#result {
+  white-space: pre-wrap;
+  background: #f3f5fa;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Information Gap 工作單生成器</h1>
+<p>根據課文內容，設計需要學生互相交換資訊才能完成的 A、B 兩份工作單。</p>
+
+<label>課文或教材內容</label>
+<textarea id="content" placeholder="請貼上課文、對話或教材內容"></textarea>
+
+<label>學習者程度</label>
+<select id="level">
+<option>初級華語</option>
+<option>TBCL 1</option>
+<option>TBCL 2</option>
+<option>TBCL 3</option>
+<option>中級華語</option>
+</select>
+
+<label>資訊隙活動類型</label>
+<select id="type">
+<option>請 AI 依照文本特性判斷</option>
+<option>矩陣填空：交換人物、時間、地點等資訊</option>
+<option>拼圖閱讀：交換不同段落或事件資訊</option>
+<option>地圖導航：交換地點與方向資訊</option>
+<option>視角拼湊：交換不同人物的需求與條件</option>
+</select>
+
+<label>操練的語言點</label>
+<input id="grammar" placeholder="例如：幾點、在哪裡、怎麼去、多少錢">
+
+<label>活動對象與人數</label>
+<input id="students" placeholder="例如：大學生，兩人一組">
+
+<label>其他需求</label>
+<textarea id="extra" placeholder="例如：需要完整教師答案、A 卷、B 卷及活動步驟。"></textarea>
+
+<button onclick="generate()">生成工作單提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+
+<div id="result">生成的提示詞會顯示在這裡。</div>
+</div>
+
+<script>
+function generate() {
+  const content = document.getElementById("content").value.trim();
+  const level = document.getElementById("level").value;
+  const type = document.getElementById("type").value;
+  const grammar = document.getElementById("grammar").value.trim();
+  const students = document.getElementById("students").value.trim();
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!content) {
+    alert("請先輸入課文或教材內容！");
+    return;
+  }
+
+  const prompt = `你是一位具有華語教學經驗的教師與工作單設計者。
+
+【教學資料】
+課文或教材內容：
+${content}
+
+學習者程度：${level}
+活動類型：${type}
+操練語言點：${grammar || "請依照文本內容判斷"}
+活動對象與人數：${students || "未指定"}
+
+【任務】
+請依照文本特性設計一份 Information Gap（資訊隙）活動，並製作 A、B 兩份工作單。
+
+【設計原則】
+1. 先完整整理教師用的答案表或完整資訊。
+2. 找出適合交換的資訊，區分共同資訊與各自私有資訊。
+3. A 卷與 B 卷必須有不同且互補的資訊。
+4. 學生不能只看自己的工作單就完成全部任務。
+5. 必須透過詢問、回答或交換資訊才能完成活動。
+6. 設計明確、可以檢查的完成成果。
+7. 讓 A、B 雙方都有足夠的參與機會。
+
+【活動類型參考】
+- 矩陣填空：交換人物、時間、地點、價格等資料。
+- 拼圖閱讀：交換不同段落、事件或順序資訊。
+- 地圖導航：透過詢問方向與地點完成任務。
+- 視角拼湊：交換不同人物的時間、預算或需求。
+
+【程度限制】
+- 使用符合${level}程度的詞彙與語法。
+- 練習內容以學生學過的語言為主。
+- 可以提供簡短的語言提示，但不要直接給出答案。
+- 避免讓學生只靠猜測就能完成任務。
+
+【輸出格式】
+一、文本特性分析
+二、資訊隙活動類型與設計理由
+三、教師完整答案表
+四、學生 A 卷工作單
+五、學生 B 卷工作單
+六、活動進行步驟
+七、操練語言句型
+八、教師檢查答案方式
+九、活動後延伸練習
+
+【其他需求】
+${extra || "請提供可以直接列印使用的 A、B 工作單。"}
+
+請確保 A、B 兩卷的資訊確實互補，並且只有透過溝通才能完成任務。`;
+
+  document.getElementById("result").textContent = prompt;
+}
+
+function copyResult() {
+  const result = document.getElementById("result").textContent;
+  if (result === "生成的提示詞會顯示在這裡。") {
+    alert("請先生成提示詞！");
+    return;
+  }
+  navigator.clipboard.writeText(result)
+    .then(() => alert("提示詞已複製！"))
+    .catch(() => alert("複製失敗，請手動選取文字複製。"));
+}
+</script>
+</body>
+</html>
